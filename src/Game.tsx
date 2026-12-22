@@ -746,6 +746,8 @@ function GameContent({ loadedTextures, setGameId, gameId, darkMode, setDarkMode 
 
         const bodies = Matter.Composite.allBodies(engine.world);
         let maxViolationMs = 0;
+        // during the shake window the danger line is paused: the bonus may not kill you
+        const shakeActive = performance.now() < shakeUntilRef.current;
 
         bodies.forEach((body: Matter.Body) => {
           if (body.label.startsWith('fruit_')) {
@@ -790,7 +792,7 @@ function GameContent({ loadedTextures, setGameId, gameId, darkMode, setDarkMode 
             }
             ctx.restore();
 
-            if (body.position.y - radius < GAME_OVER_Y) {
+            if (!shakeActive && body.position.y - radius < GAME_OVER_Y) {
               const violation = Date.now() - (body as any).spawnTime - 1000;
               if (violation > 0 && violation > maxViolationMs) maxViolationMs = violation;
             }
@@ -962,6 +964,7 @@ function GameContent({ loadedTextures, setGameId, gameId, darkMode, setDarkMode 
     const fruit = spawnFruit(currentFruitTypeRef.current, inputXRef.current, SPAWN_Y);
     if (fruit) {
       lastSpawnTimeRef.current = now;
+      buzz(10);
       const [first, second] = nextTypesRef.current;
       setCurrentFruitType(first);
       currentFruitTypeRef.current = first;
