@@ -1,7 +1,7 @@
 // --- Constants ---
 export const CANVAS_WIDTH = 400;
 export const CANVAS_HEIGHT = 600;
-export const GAME_OVER_Y = 120;
+export const GAME_OVER_Y = 100;
 export const SPAWN_Y = 60;
 
 export interface FruitLevel {

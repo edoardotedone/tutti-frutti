@@ -8,3 +8,61 @@
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Win-screen evolution reel animations */
+@keyframes fruit-pop {
+  0% { transform: scale(0.5); opacity: 0; }
+  60% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.win-pop { animation: fruit-pop 0.3s ease-out both; }
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.win-fade { animation: fade-up 0.45s ease-out both; }
+
+/* HUD score pop on change */
+@keyframes score-pop {
+  0% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+.score-pop {
+  display: inline-block;
+  animation: score-pop 0.25s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .score-pop, .win-pop, .win-fade, .board-shake, .shake-ready { animation: none; }
+}
+
+@keyframes shake-ready {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(251, 146, 60, 0.55); }
+  50% { box-shadow: 0 0 0 7px rgba(251, 146, 60, 0); }
+}
+
+.shake-ready { animation: shake-ready 1.6s ease-out infinite; }
+
+/* phone shell: the page itself never scrolls, zooms, or pulls to refresh */
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@keyframes board-shake {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  15% { transform: translate(-5px, 1px) rotate(-0.5deg); }
+  30% { transform: translate(5px, -1px) rotate(0.5deg); }
+  45% { transform: translate(-4px, 1px) rotate(-0.4deg); }
+  60% { transform: translate(4px, -1px) rotate(0.4deg); }
+  75% { transform: translate(-2px, 0) rotate(-0.2deg); }
+  90% { transform: translate(2px, 0) rotate(0.2deg); }
+}
+
+.board-shake { animation: board-shake 0.8s ease-in-out; }

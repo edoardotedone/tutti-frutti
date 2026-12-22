@@ -17,11 +17,12 @@ export default function App() {
     async function loadAllTextures() {
       try {
         const texturePromises = FRUIT_LEVELS.map((fruit) => {
-          return new Promise<[number, HTMLCanvasElement]>((resolve, reject) => {
+          // A missing texture must not fail the whole load: resolve with null
+          // and Game.tsx falls back to a colored circle for that level.
+          return new Promise<[number, HTMLCanvasElement | null]>((resolve) => {
             const img = new Image();
             img.src = fruit.url;
             img.onload = () => {
-              // Create a canvas to hold the texture as requested by Game.tsx type signature
               const canvas = document.createElement('canvas');
               canvas.width = img.width;
               canvas.height = img.height;
@@ -30,19 +31,13 @@ export default function App() {
                 ctx.drawImage(img, 0, 0);
                 resolve([fruit.level, canvas]);
               } else {
-                reject(new Error(`Could not get context for fruit ${fruit.level}`));
+                console.warn(`Could not get 2d context for fruit ${fruit.level}`);
+                resolve([fruit.level, null]);
               }
             };
-            // Instead of rejecting on error (which would fail the whole Promise.all), 
-            // we resolve with null or just don't include it if we want to handle missing textures gracefully in App.tsx
-            // But since we want textureMap[level] to exist or be handled, let's resolve with a flag or just catch error per promise.
             img.onerror = () => {
-              console.warn(`Failed to load image: ${fruit.url}. Texture will be missing for level ${fruit.level}`);
-              // Resolve with an empty canvas or something that indicates failure if we want to keep the array length consistent, 
-              // but actually it's better to just resolve with a special value or handle it in results.
-              // Let's use a hack: resolve with a dummy that isn't a valid texture but doesn't crash.
-              // Actually, let's just resolve with [fruit.level, null as any] so we can filter later.
-              resolve([fruit.level, null as any]);
+              console.warn(`Failed to load image: ${fruit.url}. Level ${fruit.level} will use the fallback texture.`);
+              resolve([fruit.level, null]);
             };
           });
         });
@@ -80,13 +75,13 @@ export default function App() {
   if (!loadedTextures) {
     return (
       <div className="w-full h-[100dvh] flex items-center justify-center bg-[#fdfaf3]">
-        <span className="text-red-500">Erro nel caricamento delle risorse.</span>
+        <span className="text-red-500">Errore nel caricamento delle risorse.</span>
       </div>
     );
   }
 
   return (
-    <div className={cn("w-full h-[100dvh] flex items-center justify-center transition-colors", darkMode ? "bg-[#1a1a2e]" : "bg-white")} style={{ margin: 0, padding: 0 }}>
+    <div className={cn("w-full h-[100dvh] flex items-center justify-center transition-colors", darkMode ? "bg-[#15152b]" : "bg-[#f4eefb]")} style={{ margin: 0, padding: 'env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)' }}>
       <Game loadedTextures={loadedTextures} darkMode={darkMode} setDarkMode={setDarkMode} />
     </div>
   );

@@ -1,4 +1,5 @@
 node_modules/
+pi-scratch/
 build/
 dist/
 coverage/
